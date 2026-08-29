@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Imperium Group — Design &amp; Build</title>
+<meta name="description" content="Imperium Group is a multidisciplinary design &amp; build studio delivering architecture, interiors, landscape and fit-out across Dubai and Abu Dhabi.">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230b0b0a'/%3E%3Cpath d='M50 20 L74 50 L50 80 L26 50 Z' fill='none' stroke='%23b08d57' stroke-width='4'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<link rel="preload" as="image" href="assets/img/hero-architecture.jpg" fetchpriority="high">
+
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ PRELOADER ============ -->
+<div id="preloader" aria-hidden="true">
+  <div class="preloader__bg"></div>
+  <div class="preloader__inner">
+    <div class="preloader__logo-wrap">
+      <svg class="preloader__mark" viewBox="0 0 100 100" width="60" height="60">
+        <path d="M50 8 L92 50 L50 92 L8 50 Z" class="preloader__mark-path"/>
+      </svg>
+      <div class="preloader__word">IMPERIUM</div>
+    </div>
+    <div class="preloader__progress">
+      <div class="preloader__bar"><span id="preloadBar"></span></div>
+      <div class="preloader__count"><span id="preloadCount">0</span><span class="preloader__pct">%</span></div>
+    </div>
+    <div class="preloader__tagline">Design &amp; Build · Dubai — Abu Dhabi</div>
+  </div>
+  <div class="preloader__curtain preloader__curtain--l"></div>
+  <div class="preloader__curtain preloader__curtain--r"></div>
+</div>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- ============ HEADER ============ -->
+<header class="site-header" id="siteHeader">
+  <div class="site-header__inner">
+    <a href="#hero" class="brand">
+      <span class="brand__name">Imperium</span>
+      <span class="brand__sub">Design &amp; Build</span>
+    </a>
+
+    <nav class="nav" aria-label="Primary">
+      <a href="#story"><span>Our Story</span></a>
+      <a href="#services"><span>Services</span></a>
+      <a href="#why"><span>Why Us</span></a>
+      <a href="#contact"><span>Contact</span></a>
+    </nav>
+
+    <div class="header-actions">
+      <!-- Premium sound visualizer button -->
+      <button id="soundToggle" class="sound-toggle" type="button" aria-pressed="false" aria-label="Play ambient sound">
+        <span class="sound-toggle__viz" aria-hidden="true">
+          <span class="sound-toggle__bar"></span>
+          <span class="sound-toggle__bar"></span>
+          <span class="sound-toggle__bar"></span>
+          <span class="sound-toggle__bar"></span>
+          <span class="sound-toggle__bar"></span>
+        </span>
+        <span class="sound-toggle__ring" aria-hidden="true"></span>
+      </button>
+      <a href="#contact" class="btn btn--pill"><span>Let&rsquo;s Talk</span></a>
+      <button id="menuToggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ MOBILE MENU ============ -->
+<div class="mobile-menu" id="mobileMenu">
+  <nav aria-label="Mobile Primary">
+    <a href="#story" data-idx="01">Our Story</a>
+    <a href="#services" data-idx="02">Services</a>
+    <a href="#why" data-idx="03">Why Us</a>
+    <a href="#contact" data-idx="04">Contact</a>
+  </nav>
+  <div class="mobile-menu__foot">
+    <a href="https://wa.me/971502287275" target="_blank" rel="noopener">WhatsApp</a>
+    <a href="mailto:info@imperium-group.com">Email</a>
+  </div>
+</div>
+
+<main id="main">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="hero">
+    <div class="hero__slides" id="heroSlides">
+      <figure class="hero__slide is-active" data-index="0">
+        <img src="assets/img/hero-architecture.jpg" width="1920" height="1080" alt="Crystal Crossing — contemporary architecture in Dubai" fetchpriority="high">
+      </figure>
+      <figure class="hero__slide" data-index="1">
+        <img src="assets/img/hero-villa.jpg" width="1920" height="1080" alt="Solace Villa — residential architecture in Abu Dhabi" loading="lazy">
+      </figure>
+      <figure class="hero__slide" data-index="2">
+        <img src="assets/img/hero-dusk.jpg" width="1920" height="823" alt="Private residence at golden hour" loading="lazy">
+      </figure>
+      <figure class="hero__slide" data-index="3">
+        <img src="assets/img/hero-nightarch.jpg" width="1376" height="768" alt="Nocturne façade study, Dubai" loading="lazy">
+      </figure>
+      <div class="hero__scrim"></div>
+    </div>
+
+    <div class="hero__grain" aria-hidden="true"></div>
+
+    <div class="hero__content">
+      <div class="hero__top-row">
+        <div class="hero__counter"><span id="slideNow">01</span><em>/</em><span id="slideTotal">04</span></div>
+        <div class="hero__slide-meta">
+          <p class="hero__slide-name" id="slideName">Crystal Crossing</p>
+          <p class="hero__slide-loc" id="slideLoc">Dubai — Architecture</p>
+        </div>
+      </div>
+
+      <div class="hero__bottom">
+        <p class="hero__eyebrow reveal-line">Design &amp; Build · Dubai — Abu Dhabi</p>
+        <h1 class="hero__title">
+          <span class="reveal-line">Building the foundations</span>
+          <span class="reveal-line">of tomorrow&rsquo;s <em>spaces</em>.</span>
+        </h1>
+        <p class="hero__sub reveal-line">A multidisciplinary studio delivering architecture, interiors, landscape and fit-out — with clarity in process and excellence in delivery.</p>
+      </div>
+
+      <button class="hero__scroll-cue" id="scrollCue" type="button" aria-label="Scroll to content">
+        <span class="hero__scroll-cue-line"></span>
+        <span>Scroll</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ MARQUEE STRIP — big premium sliding words ============ -->
+  <div class="marquee-strip marquee-strip--big" aria-hidden="true">
+    <div class="marquee-track">
+      <span>Architecture</span><span class="marquee-dot">◆</span>
+      <span>Interior Design</span><span class="marquee-dot">◆</span>
+      <span>Landscape</span><span class="marquee-dot">◆</span>
+      <span>Fit&#8209;out</span><span class="marquee-dot">◆</span>
+      <span>Dubai</span><span class="marquee-dot">◆</span>
+      <span>Abu Dhabi</span><span class="marquee-dot">◆</span>
+      <span>Architecture</span><span class="marquee-dot">◆</span>
+      <span>Interior Design</span><span class="marquee-dot">◆</span>
+      <span>Landscape</span><span class="marquee-dot">◆</span>
+      <span>Fit&#8209;out</span><span class="marquee-dot">◆</span>
+      <span>Dubai</span><span class="marquee-dot">◆</span>
+      <span>Abu Dhabi</span><span class="marquee-dot">◆</span>
+    </div>
+  </div>
+
+  <!-- ============ OUR STORY ============ -->
+  <section class="story" id="story">
+
+    <div class="story__manifesto">
+      <p class="story__kicker reveal">Our Story</p>
+      <p class="manifesto-line reveal">They see a plot of land. <em>We see a way of living.</em></p>
+      <p class="manifesto-line reveal">We don&rsquo;t just draw buildings —</p>
+      <p class="manifesto-line reveal"><em>we design the feeling of arriving home.</em></p>
+      <p class="manifesto-line reveal">Proportion. Materiality. Light —</p>
+      <p class="manifesto-line reveal">considered in equal measure, <em>from sketch to handover.</em></p>
+    </div>
+
+    <div class="story__principles">
+      <div class="story__principles-head reveal">
+        <p class="story__kicker">Principles</p>
+        <h2>What we build on</h2>
+      </div>
+
+      <div class="principles" id="principles">
+        <div class="principles__nav">
+          <button class="principles__tab is-active" data-target="0" type="button">
+            <span class="principles__tab-num">01</span>
+            <span class="principles__tab-title">Mission</span>
+            <p class="principles__tab-text">To deliver architecture and interiors that are thoughtful, functional and meaningful — spaces that leave a lasting impression, built on precision from concept to construction.</p>
+          </button>
+          <button class="principles__tab" data-target="1" type="button">
+            <span class="principles__tab-num">02</span>
+            <span class="principles__tab-title">Vision</span>
+            <p class="principles__tab-text">To be the region&rsquo;s most trusted name in design &amp; build — recognised for craftsmanship, sustainability, and spaces that stand the test of time.</p>
+          </button>
+          <button class="principles__tab" data-target="2" type="button">
+            <span class="principles__tab-num">03</span>
+            <span class="principles__tab-title">Philosophy</span>
+            <p class="principles__tab-text">We treat every project as a dialogue between context, lifestyle and purpose — where beauty isn&rsquo;t applied, but revealed through precision, balance and intent.</p>
+          </button>
+        </div>
+        <div class="principles__frame reveal-zoom">
+          <img src="assets/img/story-1-opt.jpg" width="1400" height="788" alt="Interior detail — natural light and material honesty" class="principles__img is-active" data-slide="0">
+          <img src="assets/img/story-2-opt.jpg" width="1400" height="787" alt="Architectural massing study" class="principles__img" data-slide="1">
+          <img src="assets/img/story-3-opt.jpg" width="1400" height="1050" alt="Facade detail at golden hour" class="principles__img" data-slide="2">
+        </div>
+      </div>
+    </div>
+
+    <div class="story__since reveal">
+      <p class="story__since-kicker">Design is not space.</p>
+      <p class="story__since-title">It is <em>feeling.</em></p>
+    </div>
+  </section>
+
+  <!-- ============ MARQUEE STRIP 2 (reverse) ============ -->
+  <div class="marquee-strip marquee-strip--dark marquee-strip--reverse" aria-hidden="true">
+    <div class="marquee-track">
+      <span>Precision</span><span class="marquee-dot">◆</span>
+      <span>Craftsmanship</span><span class="marquee-dot">◆</span>
+      <span>Elegance</span><span class="marquee-dot">◆</span>
+      <span>Vision</span><span class="marquee-dot">◆</span>
+      <span>Innovation</span><span class="marquee-dot">◆</span>
+      <span>Excellence</span><span class="marquee-dot">◆</span>
+      <span>Precision</span><span class="marquee-dot">◆</span>
+      <span>Craftsmanship</span><span class="marquee-dot">◆</span>
+      <span>Elegance</span><span class="marquee-dot">◆</span>
+      <span>Vision</span><span class="marquee-dot">◆</span>
+      <span>Innovation</span><span class="marquee-dot">◆</span>
+      <span>Excellence</span><span class="marquee-dot">◆</span>
+    </div>
+  </div>
+
+  <!-- ============ SIGNATURE PROJECT — 3D flip showcase ============ -->
+  <section class="showcase" id="showcase">
+    <div class="showcase__head reveal">
+      <p class="story__kicker">Signature Project</p>
+      <h2>From concept, <em>to reality.</em></h2>
+    </div>
+    <div class="showcase__stage reveal-zoom">
+      <div class="showcase__card" id="showcaseCard">
+        <div class="showcase__face showcase__face--front">
+          <img src="assets/img/hero-architecture.jpg" width="1920" height="1080" alt="Crystal Crossing — delivered" loading="lazy">
+          <span class="showcase__tag">Delivered</span>
+        </div>
+        <div class="showcase__face showcase__face--back">
+          <img src="assets/img/hero-architecture.jpg" width="1920" height="1080" alt="Crystal Crossing — concept study" loading="lazy">
+          <span class="showcase__tag">Concept</span>
+        </div>
+      </div>
+      <p class="showcase__caption">Crystal Crossing — Dubai</p>
+    </div>
+  </section>
+
+  <!-- ============ SERVICES ============ -->
+  <section class="services" id="services">
+    <div class="services__head reveal">
+      <p class="story__kicker">Services</p>
+      <h2>Four disciplines. One studio.</h2>
+      <p class="services__intro">From the first line on paper to the final coat of paint, every discipline works from a single point of view — so nothing is designed in isolation.</p>
+    </div>
+
+    <div class="accordion" id="accordion">
+
+      <button class="accordion__item reveal-zoom is-active" data-index="0" type="button" aria-expanded="true">
+        <img src="assets/img/svc-architecture-opt.jpg" width="1400" height="788" alt="Architecture — contemporary villa" loading="lazy" class="accordion__img">
+        <span class="accordion__scrim"></span>
+        <span class="accordion__num">01</span>
+        <span class="accordion__title">Architecture</span>
+        <span class="accordion__body">
+          <span class="accordion__desc">From first concept sketch to final construction drawing — we shape residential, commercial and mixed-use developments with clarity and long-term vision.</span>
+        </span>
+      </button>
+
+      <button class="accordion__item reveal-zoom" data-index="1" type="button" aria-expanded="false">
+        <img src="assets/img/svc-interior-opt.jpg" width="1400" height="1080" alt="Interior design — refined living space" loading="lazy" class="accordion__img">
+        <span class="accordion__scrim"></span>
+        <span class="accordion__num">02</span>
+        <span class="accordion__title">Interior Design</span>
+        <span class="accordion__body">
+          <span class="accordion__desc">Bespoke interiors that balance material honesty with refined comfort — spaces tailored to how our clients actually live, not just how they photograph.</span>
+        </span>
+      </button>
+
+      <button class="accordion__item reveal-zoom" data-index="2" type="button" aria-expanded="false">
+        <img src="assets/img/svc-landscape-opt.jpg" width="1400" height="788" alt="Landscape design — villa garden" loading="lazy" class="accordion__img">
+        <span class="accordion__scrim"></span>
+        <span class="accordion__num">03</span>
+        <span class="accordion__title">Landscape Design</span>
+        <span class="accordion__body">
+          <span class="accordion__desc">Gardens, courtyards and outdoor living spaces designed as a continuation of the architecture — never an afterthought.</span>
+        </span>
+      </button>
+
+      <button class="accordion__item reveal-zoom" data-index="3" type="button" aria-expanded="false">
+        <img src="assets/img/svc-fitout-opt.jpg" width="1400" height="933" alt="Fit-out — construction supervision" loading="lazy" class="accordion__img">
+        <span class="accordion__scrim"></span>
+        <span class="accordion__num">04</span>
+        <span class="accordion__title">Fit-out</span>
+        <span class="accordion__body">
+          <span class="accordion__desc">End-to-end execution — turning approved designs into built reality with meticulous site supervision and quality control.</span>
+        </span>
+      </button>
+
+    </div>
+  </section>
+
+  <!-- ============ WHY US / RECOGNITION ============ -->
+  <section class="why" id="why">
+    <div class="why__stats">
+      <div class="why__stat reveal">
+        <span class="why__stat-num" data-count="2">0</span>
+        <span class="why__stat-label">UAE Offices<br>Dubai &amp; Abu Dhabi</span>
+      </div>
+      <div class="why__stat reveal">
+        <span class="why__stat-num" data-count="4">0</span>
+        <span class="why__stat-label">Core Disciplines<br>Under One Roof</span>
+      </div>
+      <div class="why__stat reveal">
+        <span class="why__stat-num" data-count="1">0</span>
+        <span class="why__stat-label">Point of Contact<br>From Concept to Handover</span>
+      </div>
+    </div>
+
+    <div class="why__quote reveal">
+      <p>&ldquo;Clarity in process. Excellence in delivery. Integrity in every detail.&rdquo;</p>
+    </div>
+  </section>
+
+  <!-- ============ TESTIMONIALS ============ -->
+  <section class="testimonials" id="testimonials">
+    <p class="story__kicker reveal center">Client Voices</p>
+    <div class="testimonial-track" id="testimonialTrack">
+      <blockquote class="testimonial is-active">
+        <p>&ldquo;An outstanding experience from start to finish. Special thanks to Diana for her professionalism, creativity and attention to every detail.&rdquo;</p>
+        <footer>Daemon B. <span>Verified Google Review</span></footer>
+      </blockquote>
+      <blockquote class="testimonial">
+        <p>&ldquo;Imperium Group exceeded our expectations from day one. Their team is proactive, transparent, and truly invested in the result.&rdquo;</p>
+        <footer>F. Almarri <span>Verified Google Review</span></footer>
+      </blockquote>
+      <blockquote class="testimonial">
+        <p>&ldquo;Sebastian nailed the villa design, Diana delivered beautiful interior work, and the whole team made the process feel effortless.&rdquo;</p>
+        <footer>Saqer <span>Verified Google Review</span></footer>
+      </blockquote>
+    </div>
+    <div class="testimonial-dots" id="testimonialDots"></div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section class="contact" id="contact">
+    <div class="contact__left reveal-left">
+      <p class="story__kicker">Let&rsquo;s Connect</p>
+      <h2 class="contact__title">Tell us about<br>your project.</h2>
+
+      <ul class="contact__list">
+        <li>
+          <span>Call / WhatsApp</span>
+          <a href="tel:+971502287275">+971 50 228 7275</a>
+        </li>
+        <li>
+          <span>Email</span>
+          <a href="mailto:info@imperium-group.com">info@imperium-group.com</a>
+        </li>
+      </ul>
+
+      <div class="contact__offices">
+        <div>
+          <span>Dubai</span>
+          <p>Dubai Design District, Building 1B, Office 708</p>
+        </div>
+        <div>
+          <span>Abu Dhabi</span>
+          <p>Omniah Tower, Offices 401&ndash;403, Al Bahhar St, Corniche</p>
+        </div>
+      </div>
+
+      <a href="https://wa.me/971502287275" target="_blank" rel="noopener" class="btn btn--outline">
+        <span>Chat on WhatsApp</span>
+      </a>
+    </div>
+
+    <div class="contact__right reveal-right">
+      <form id="contactForm" class="contact-form" novalidate>
+        <div class="field">
+          <input type="text" id="f-subject" name="subject" placeholder=" " required>
+          <label for="f-subject">Subject</label>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <input type="text" id="f-first" name="first" placeholder=" " required>
+            <label for="f-first">First name</label>
+          </div>
+          <div class="field">
+            <input type="text" id="f-last" name="last" placeholder=" " required>
+            <label for="f-last">Last name</label>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <input type="tel" id="f-phone" name="phone" placeholder=" " required>
+            <label for="f-phone">Phone number</label>
+          </div>
+          <div class="field">
+            <input type="email" id="f-email" name="email" placeholder=" " required>
+            <label for="f-email">Email</label>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <input type="text" id="f-city" name="city" placeholder=" " required>
+            <label for="f-city">City</label>
+          </div>
+          <div class="field field--select">
+            <select id="f-service" name="service" required>
+              <option value="" disabled selected></option>
+              <option>Architecture</option>
+              <option>Interior Design</option>
+              <option>Landscape Design</option>
+              <option>Fit-out</option>
+              <option>Full Design &amp; Build</option>
+            </select>
+            <label for="f-service">Service</label>
+          </div>
+        </div>
+        <div class="field">
+          <textarea id="f-message" name="message" placeholder=" " rows="2" required></textarea>
+          <label for="f-message">Message</label>
+        </div>
+
+        <button type="submit" class="form-submit" id="formSubmit">
+          <span class="form-submit__text">Send message</span>
+          <span class="form-submit__hint">press enter</span>
+        </button>
+      </form>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>Imperium Group &mdash; Design &amp; Build</p>
+  <p>&copy; 2026 All Rights Reserved. <span>Demo build &mdash; not indexed.</span></p>
+</footer>
+
+<a href="https://wa.me/971502287275" target="_blank" rel="noopener" class="whatsapp-bubble" aria-label="Chat on WhatsApp">
+  <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12.04 2c-5.5 0-9.96 4.46-9.96 9.96 0 1.76.46 3.48 1.34 5L2 22l5.2-1.36a9.9 9.9 0 0 0 4.84 1.23h.01c5.5 0 9.96-4.46 9.96-9.96S17.54 2 12.04 2zm5.83 14.24c-.25.7-1.24 1.28-2.02 1.44-.55.11-1.26.2-3.67-.79-3.08-1.27-5.06-4.4-5.21-4.61-.15-.2-1.25-1.66-1.25-3.17s.79-2.24 1.07-2.55c.28-.3.6-.38.8-.38.2 0 .4 0 .58.01.19.01.44-.07.68.53.25.6.85 2.08.92 2.23.07.15.12.33.02.53-.1.2-.15.32-.3.5-.15.17-.31.39-.44.52-.15.15-.3.31-.13.6.17.3.76 1.26 1.64 2.04 1.13 1 2.08 1.31 2.38 1.46.3.15.47.13.65-.08.17-.2.74-.86.94-1.16.2-.3.4-.25.66-.15.27.1 1.72.81 2.02.96.3.15.5.22.57.35.08.13.08.75-.17 1.45z"/></svg>
+</a>
+
+<audio id="bgAudio" loop preload="auto">
+  <source src="assets/audio/ambient.mp3" type="audio/mpeg">
+</audio>
+
+<div id="soundHint" class="sound-hint" aria-hidden="true">
+  <span>Click anywhere for sound</span>
+</div>
+
+<script src="js/main.js" defer></script>
+</body>
+</html>

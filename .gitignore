@@ -1,0 +1,8 @@
+# Original/intermediate video encodes kept locally as backups only —
+# not needed for the live site (see assets/video/ for the ones actually used).
+assets/video/*.orig.mp4
+assets/video/*.medium.mp4
+
+# OS/editor junk
+.DS_Store
+Thumbs.db
