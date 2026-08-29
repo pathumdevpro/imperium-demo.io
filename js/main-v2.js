@@ -215,7 +215,17 @@
     // seek, which in practice reads smoother than seeking on every frame
     // for most H.264 GOP structures.
     var heroTargetP = 0;
-    var HERO_SEEK_MIN_INTERVAL = 42; // ~24 seeks/sec ceiling
+    // Mobile CPUs (mostly software video decode, no desktop-class GPU
+    // pipeline) take noticeably longer to resolve each seek than desktop.
+    // The fix isn't a smaller/lower-quality clip — it's asking the decoder
+    // to do less *work per second*: fewer, more spaced-out seek requests
+    // so each one actually finishes before the next is issued, instead of
+    // queuing up behind a decoder that's still busy with the last one
+    // (which is what reads as "lag" — the picture perpetually catching up
+    // to several scroll-ticks-ago). A slightly wider dead-band means fewer
+    // of those requests are needed in the first place.
+    var HERO_SEEK_MIN_INTERVAL = HERO_IS_MOBILE ? 90 : 42;  // ~11/s mobile vs ~24/s desktop
+    var HERO_DEADBAND = HERO_IS_MOBILE ? 0.035 : 0.012;
     var heroLastSeekAt = 0;
 
     function heroVideoTick(now) {
@@ -231,7 +241,7 @@
         if (target > end) target = end;
       }
       var diff = target - video.currentTime;
-      if (Math.abs(diff) < 0.012) return; // already close enough — skip a needless seek
+      if (Math.abs(diff) < HERO_DEADBAND) return; // already close enough — skip a needless seek
       if (now - heroLastSeekAt < HERO_SEEK_MIN_INTERVAL) return;
       heroLastSeekAt = now;
       try { video.currentTime = target; } catch (e) {}
