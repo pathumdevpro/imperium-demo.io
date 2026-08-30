@@ -218,7 +218,7 @@
     var frames = null;
     var frameCount = 0;
     var ctx = null;
-    var lastFrameIdx = -1;
+    var lastPos = -1;
 
     function resizeCanvas() {
       if (!ctx) return;
@@ -231,25 +231,49 @@
       var h = canvas.clientHeight;
       canvas.width = Math.max(1, Math.round(w * dpr));
       canvas.height = Math.max(1, Math.round(h * dpr));
-      var idx = lastFrameIdx;
-      lastFrameIdx = -1; // force a redraw at the new size
-      if (idx >= 0) drawFrame(idx);
+      var pos = lastPos;
+      lastPos = -1; // force a redraw at the new size
+      if (pos >= 0) drawAt(pos);
     }
 
-    function drawFrame(idx) {
-      if (!ctx || !frames) return;
-      var img = frames[idx];
-      if (!img || !img.complete || !img.naturalWidth) return; // not loaded yet — keep showing the last good frame
-      if (idx === lastFrameIdx) return;
-      lastFrameIdx = idx;
+    function drawCover(img, alpha) {
       var cw = canvas.width, ch = canvas.height;
       var iw = img.naturalWidth, ih = img.naturalHeight;
       // object-fit: cover, computed by hand since canvas has no CSS equivalent.
       var scale = Math.max(cw / iw, ch / ih);
       var dw = iw * scale, dh = ih * scale;
       var dx = (cw - dw) / 2, dy = (ch - dh) / 2;
-      ctx.clearRect(0, 0, cw, ch);
+      ctx.globalAlpha = alpha;
       ctx.drawImage(img, dx, dy, dw, dh);
+      ctx.globalAlpha = 1;
+    }
+
+    // Draws at a CONTINUOUS position (a float across the frame range), not
+    // a rounded-off frame index. Discrete frame-snapping is exactly what
+    // makes slow scrolling look "frame by frame" — at a fast flick the eye
+    // never lingers on any one frame long enough to notice the jump, but a
+    // slow, deliberate scroll gives it plenty of time to see each cut. So
+    // instead of ever landing exactly on one frame, this cross-fades
+    // between the two nearest ones by however far between them the scroll
+    // position actually sits — the visual result reads as continuous
+    // motion at ANY scroll speed, using the exact same 80 frames already
+    // loaded (no extra download, no extra frames to generate).
+    function drawAt(pos) {
+      if (!ctx || !frames) return;
+      if (Math.abs(pos - lastPos) < 0.004) return; // imperceptible change — skip the redraw
+      var i0 = Math.floor(pos);
+      var i1 = Math.min(frameCount - 1, i0 + 1);
+      var t = pos - i0;
+      var img0 = frames[i0];
+      var img1 = frames[i1];
+      if (!img0 || !img0.complete || !img0.naturalWidth) return; // not loaded yet — keep showing the last good frame
+      lastPos = pos;
+      var cw = canvas.width, ch = canvas.height;
+      ctx.clearRect(0, 0, cw, ch);
+      drawCover(img0, 1);
+      if (t > 0.001 && img1 && img1.complete && img1.naturalWidth && i1 !== i0) {
+        drawCover(img1, t);
+      }
     }
 
     window.heroVideoReady.then(function (result) {
@@ -260,12 +284,12 @@
       ctx = canvas.getContext("2d");
       resizeCanvas();
       // resizeCanvas() only redraws if a frame had already been painted
-      // (lastFrameIdx >= 0) — on this very first setup nothing has been
-      // drawn yet, so without this the canvas would just sit blank
-      // (rendering as solid black, the section's own background) until
-      // the next scroll event happened to call drawFrame again. Force one
-      // paint now, at wherever the page currently is scrolled to.
-      drawFrame(Math.round(computePinProgress(wrap) * (frameCount - 1)));
+      // (lastPos >= 0) — on this very first setup nothing has been drawn
+      // yet, so without this the canvas would just sit blank (rendering
+      // as solid black, the section's own background) until the next
+      // scroll event happened to call drawAt() again. Force one paint
+      // now, at wherever the page currently is scrolled to.
+      drawAt(computePinProgress(wrap) * (frameCount - 1));
       window.addEventListener("resize", resizeCanvas, { passive: true });
     });
 
@@ -278,7 +302,7 @@
 
     registerPin(wrap, function (p) {
       if (ready && frameCount) {
-        drawFrame(Math.round(p * (frameCount - 1)));
+        drawAt(p * (frameCount - 1));
       }
 
       if (progressBar) progressBar.style.width = (p * 100).toFixed(1) + "%";
