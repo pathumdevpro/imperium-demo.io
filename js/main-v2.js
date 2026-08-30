@@ -249,21 +249,34 @@
     }
 
     // Draws at a CONTINUOUS position (a float across the frame range), not
-    // a rounded-off frame index. Discrete frame-snapping is exactly what
-    // makes slow scrolling look "frame by frame" — at a fast flick the eye
-    // never lingers on any one frame long enough to notice the jump, but a
-    // slow, deliberate scroll gives it plenty of time to see each cut. So
-    // instead of ever landing exactly on one frame, this cross-fades
-    // between the two nearest ones by however far between them the scroll
-    // position actually sits — the visual result reads as continuous
-    // motion at ANY scroll speed, using the exact same 80 frames already
-    // loaded (no extra download, no extra frames to generate).
+    // a rounded-off frame index. Discrete frame-snapping is what makes
+    // slow scrolling look "frame by frame" — a fast flick never lingers on
+    // one frame long enough to notice the jump, but a slow scroll gives it
+    // plenty of time to see each cut.
+    //
+    // Cross-fading the ENTIRE span between two frames (an earlier version
+    // of this) fixed that but traded it for a worse problem: two different
+    // photographs of a moving camera blended together show as a visible
+    // double-exposure/blur, and since a continuous scroll spends nearly
+    // all its time *between* two integer frames, that blur was on-screen
+    // almost constantly, not just at the transition.
+    //
+    // The fix that avoids both: each frame is shown perfectly sharp for
+    // most of its "dwell" span, and only eases into the next frame in the
+    // final stretch right before advancing — so the transition itself is
+    // softened (no hard cut), but the soft/blended moment is brief and
+    // occasional instead of being the normal state of the whole scroll.
+    // Zero extra frames, zero extra bytes, zero change to stored quality —
+    // purely how the existing frames get combined on screen.
+    var HERO_BLEND_ZONE = 0.22; // only the last 22% of a frame's dwell eases forward
     function drawAt(pos) {
       if (!ctx || !frames) return;
       if (Math.abs(pos - lastPos) < 0.004) return; // imperceptible change — skip the redraw
       var i0 = Math.floor(pos);
       var i1 = Math.min(frameCount - 1, i0 + 1);
-      var t = pos - i0;
+      var frac = pos - i0; // 0..1 across this frame's own span
+      var t = frac <= (1 - HERO_BLEND_ZONE) ? 0 : (frac - (1 - HERO_BLEND_ZONE)) / HERO_BLEND_ZONE;
+      t = t * t * (3 - 2 * t); // smoothstep — eases the blend itself in/out rather than ramping linearly
       var img0 = frames[i0];
       var img1 = frames[i1];
       if (!img0 || !img0.complete || !img0.naturalWidth) return; // not loaded yet — keep showing the last good frame
