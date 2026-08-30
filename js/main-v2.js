@@ -156,7 +156,13 @@
   // mid-scroll orientation change never swaps the frame set out from
   // under the scrubber.
   var HERO_IS_MOBILE = window.matchMedia("(max-width: 760px)").matches;
-  var HERO_FRAME_COUNT = 80;
+  // 192 frames = the full native frame count of the 8s/24fps source
+  // clips, zero downsampling — the maximum real motion detail this
+  // footage has to offer. (A lower count made slow, deliberate scrolling
+  // visibly step between frames; no amount of blending trickery can
+  // manufacture motion that isn't actually sampled — more real frames was
+  // the only genuine fix.)
+  var HERO_FRAME_COUNT = 192;
   var HERO_FRAME_BASE = HERO_IS_MOBILE
     ? "assets/img/hero-frames-mobile/f-"
     : "assets/img/hero-frames-desktop/f-";
