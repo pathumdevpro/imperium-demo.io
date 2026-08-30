@@ -1081,15 +1081,17 @@ input,select,textarea{ font-family:inherit; }
   position:sticky;
   top:0;
   height:100vh;
-  /* dvh tracks whatever is ACTUALLY visible right now. svh (fixed to the
-     smallest possible viewport, chrome fully shown) under-fills the moment
-     mobile Safari/Chrome auto-hide the URL bar mid-scroll — which is
-     exactly when a pinned section is active — leaving a strip of the next
-     section's background peeking in at the bottom. dvh live-tracks that,
-     so the stage always fills the real viewport with no gap (at the cost
-     of one resize exactly when the chrome itself shows/hides, which reads
-     far better than a persistent gap). */
-  height:100dvh;
+  /* svh (fixed to the smallest possible viewport, chrome fully shown)
+     under-fills the moment mobile Safari/Chrome auto-hide the URL bar —
+     leaving a strip of the next section's background peeking in at the
+     bottom. dvh fixes that at rest, but doesn't recompute continuously
+     WHILE the address bar is animating away mid-scroll, so the same gap
+     could still flash briefly during that animation before dvh caught up.
+     lvh is sized to the LARGEST the viewport can ever be, so the stage is
+     always tall enough — never briefly too short — at the cost of a
+     little harmless extra height (invisible, below the fold) on the rare
+     frame where the chrome is fully shown. */
+  height:100lvh;
   display:flex;
   flex-direction:column;
   /* stretch (the flex default), NOT center — a centered cross-axis makes
@@ -1122,7 +1124,7 @@ input,select,textarea{ font-family:inherit; }
    =========================================================== */
 .hero-flight{
   position:sticky; top:0; height:100vh; overflow:hidden; background:var(--ink);
-  height:100dvh; /* live-tracks the actual visible viewport — see .pin-stage note above */
+  height:100lvh; /* always tall enough, even mid chrome-hide animation — see .pin-stage note above */
 }
 .hero-flight__stage{ position:relative; width:100%; height:100%; }
 
