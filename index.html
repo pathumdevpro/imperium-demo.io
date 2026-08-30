@@ -100,6 +100,13 @@
     <section class="hero-flight" id="hero">
       <div class="hero-flight__stage">
         <video id="heroVideo" class="hero-flight__video" muted playsinline preload="none" poster="assets/img/hero-architecture.jpg"></video>
+        <!-- Mobile uses this canvas instead of the <video> above: a pre-decoded
+             WebP frame sequence blitted per scroll tick, so scrubbing costs a
+             cheap drawImage() instead of a live video decode/seek — the fix
+             for scrub lag on weaker phones that no amount of seek-throttling
+             can fully solve, since it removes video decode from the loop
+             entirely. See loadHeroFrames()/drawFrame() in main-v2.js. -->
+        <canvas id="heroCanvas" class="hero-flight__video hero-flight__canvas" aria-hidden="true"></canvas>
         <img class="hero-flight__poster" id="heroPoster" src="assets/img/hero-architecture.jpg" alt="Aerial approach to a modern villa above the Dubai skyline" width="1920" height="1080" fetchpriority="high">
         <div class="hero-flight__scrim"></div>
         <div class="hero-flight__grain" aria-hidden="true"></div>

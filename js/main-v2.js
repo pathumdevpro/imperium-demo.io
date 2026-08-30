@@ -19,15 +19,21 @@
     if (!el) return;
     pinHandlers.push({ el: el, onProgress: onProgress });
   }
+  // Shared by updatePins() below and by anything that needs to know a pin
+  // wrap's current progress on demand (e.g. the hero canvas forcing one
+  // paint the instant its frames finish loading, rather than waiting for
+  // the next scroll event).
+  function computePinProgress(el) {
+    var rect = el.getBoundingClientRect();
+    var total = rect.height - window.innerHeight;
+    var p = total > 0 ? (-rect.top) / total : 0;
+    if (p < 0) p = 0; else if (p > 1) p = 1;
+    return p;
+  }
   var pinRafPending = false;
   function updatePins() {
-    var vh = window.innerHeight;
     pinHandlers.forEach(function (h) {
-      var rect = h.el.getBoundingClientRect();
-      var total = rect.height - vh;
-      var p = total > 0 ? (-rect.top) / total : 0;
-      if (p < 0) p = 0; else if (p > 1) p = 1;
-      h.onProgress(p);
+      h.onProgress(computePinProgress(h.el));
     });
     pinRafPending = false;
   }
@@ -119,7 +125,20 @@
   }
 
   /* ---------------------------------------------------------
-     HERO FLIGHT — scroll-scrubbed real drone video
+     HERO FLIGHT — scroll-scrubbed
+     Desktop: a real drone video, seeked live (smooth there — plenty of
+     decode headroom).
+     Mobile: a pre-decoded WebP frame sequence blitted to a <canvas>
+     instead. Live video seeking is fundamentally decode-bound — on a
+     weak phone CPU (mostly software decode, no desktop-class pipeline)
+     every scroll tick asks for a fresh, non-trivial decode, and no
+     amount of throttling fully escapes that ceiling: slow it down and
+     the picture visibly trails the finger instead. A canvas blit of an
+     already-decoded bitmap is essentially free by comparison, on any
+     device — that's what actually removes the lag, not a smaller or
+     lower-quality clip (the mobile frames are pulled from the same
+     source at the same resolution and a comparable total file weight to
+     the video it replaces).
      --------------------------------------------------------- */
   var heroBeats = [
     { max: 0.22 },
@@ -128,16 +147,18 @@
     { max: 1.01 }
   ];
 
-  // Two dedicated clips — a wide desktop flight and a tighter, taller-framed
-  // mobile cut — chosen once up front by viewport, not by UA sniffing.
-  // Decided at load time (not re-evaluated on resize/rotate) so a mid-scroll
-  // orientation change never swaps the source out from under the scrubber.
+  // Decided once at load time (not re-evaluated on resize/rotate) so a
+  // mid-scroll orientation change never swaps the whole rendering path out
+  // from under the scrubber.
   var HERO_IS_MOBILE = window.matchMedia("(max-width: 760px)").matches;
-  var HERO_VIDEO_SRC = HERO_IS_MOBILE
-    ? "assets/video/hero-scroll-video-building-view-mobile.mp4"
-    : "assets/video/hero-scroll-video-building-view-desktop.mp4";
+  var HERO_VIDEO_SRC = "assets/video/hero-scroll-video-building-view-desktop.mp4";
+  var HERO_FRAME_COUNT = 80;
+  var HERO_FRAME_BASE = "assets/img/hero-frames-mobile/f-";
+  var HERO_FRAME_EXT = ".webp";
 
-  // Wires up loadedmetadata -> prime frame 0 -> reveal.
+  function pad3(n) { return (n < 10 ? "00" : n < 100 ? "0" : "") + n; }
+
+  // Wires up loadedmetadata -> prime frame 0 -> reveal. Desktop only.
   function armHeroVideo(video, poster, resolve) {
     video.addEventListener("loadedmetadata", function onMeta() {
       video.removeEventListener("loadedmetadata", onMeta);
@@ -146,7 +167,7 @@
       video.currentTime = 0.001;
       var reveal = function () {
         if (poster) poster.classList.add("is-hidden");
-        resolve({ video: video, duration: video.duration });
+        resolve({ kind: "video", video: video, duration: video.duration });
       };
       if (video.readyState >= 2) reveal();
       else video.addEventListener("seeked", reveal, { once: true });
@@ -156,9 +177,8 @@
 
   // Plain <video src> with preload="auto". A real static host serves byte
   // -range requests, so this is fully seekable for scroll-scrubbing without
-  // ever downloading the whole file first — important on mobile data. This
-  // also just works for local files opened via file://, where fetch()-as-
-  // -Blob is blocked by CORS anyway.
+  // ever downloading the whole file first. Desktop only — see the block
+  // comment above for why mobile takes a different path entirely.
   function loadHeroVideo() {
     var video = document.getElementById("heroVideo");
     var poster = document.getElementById("heroPoster");
@@ -172,13 +192,51 @@
     });
   }
 
+  // Preloads every frame as a plain Image() — each one decodes exactly
+  // once, on load, then just sits in memory as a ready-to-blit bitmap.
+  // Reveals the hero specifically once frame 0 (images[0]) is in — that's
+  // the one the canvas actually draws at scroll position zero, so revealing
+  // on any *other* frame finishing first (network completion order isn't
+  // guaranteed) would hide the poster in front of a still-blank canvas,
+  // showing a flash of solid black instead. The rest keep loading in the
+  // background regardless.
+  function loadHeroFrames() {
+    var poster = document.getElementById("heroPoster");
+    var images = new Array(HERO_FRAME_COUNT);
+    var settled = 0;
+    var revealed = false;
+
+    return new Promise(function (resolve) {
+      for (var i = 1; i <= HERO_FRAME_COUNT; i++) {
+        (function (idx) {
+          var img = new Image();
+          img.decoding = "async";
+          img.onload = img.onerror = function () {
+            settled++;
+            if (!revealed && images[0] && images[0].complete) {
+              revealed = true;
+              if (poster) poster.classList.add("is-hidden");
+            }
+            if (settled === HERO_FRAME_COUNT) {
+              if (!revealed && poster) poster.classList.add("is-hidden"); // safety net if frame 0 itself failed
+              resolve({ kind: "frames", images: images, frameCount: HERO_FRAME_COUNT });
+            }
+          };
+          img.src = HERO_FRAME_BASE + pad3(idx) + HERO_FRAME_EXT;
+          images[idx - 1] = img;
+        })(i);
+      }
+    });
+  }
+
   // Kick this off immediately (in parallel with the preloader), so the
-  // clip is very likely already decoded by the time the flight starts.
-  window.heroVideoReady = loadHeroVideo();
+  // visual is very likely already ready by the time the flight starts.
+  window.heroVideoReady = HERO_IS_MOBILE ? loadHeroFrames() : loadHeroVideo();
 
   function heroFlight() {
     var wrap = document.getElementById("heroPinWrap");
     var video = document.getElementById("heroVideo");
+    var canvas = document.getElementById("heroCanvas");
     var progressBar = document.getElementById("heroProgressBar");
     var topRow = document.querySelector(".hero-flight__top");
     var cue = document.getElementById("scrollCue");
@@ -187,8 +245,62 @@
 
     var ready = false;
     var duration = 0;
+    var frames = null;
+    var frameCount = 0;
+    var ctx = null;
+    var lastFrameIdx = -1;
+
+    function resizeCanvas() {
+      if (!canvas || !ctx) return;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2); // cap DPR: this is exactly the
+      var w = canvas.clientWidth;                            // per-pixel cost we're trying to
+      var h = canvas.clientHeight;                            // avoid — no need for 3x on a
+      canvas.width = Math.max(1, Math.round(w * dpr));        // phone screen no one will
+      canvas.height = Math.max(1, Math.round(h * dpr));       // inspect that closely.
+      var idx = lastFrameIdx;
+      lastFrameIdx = -1; // force a redraw at the new size
+      if (idx >= 0) drawFrame(idx);
+    }
+
+    function drawFrame(idx) {
+      if (!ctx || !frames) return;
+      var img = frames[idx];
+      if (!img || !img.complete || !img.naturalWidth) return; // not loaded yet — keep showing the last good frame
+      if (idx === lastFrameIdx) return;
+      lastFrameIdx = idx;
+      var cw = canvas.width, ch = canvas.height;
+      var iw = img.naturalWidth, ih = img.naturalHeight;
+      // object-fit: cover, computed by hand since canvas has no CSS equivalent.
+      var scale = Math.max(cw / iw, ch / ih);
+      var dw = iw * scale, dh = ih * scale;
+      var dx = (cw - dw) / 2, dy = (ch - dh) / 2;
+      ctx.clearRect(0, 0, cw, ch);
+      ctx.drawImage(img, dx, dy, dw, dh);
+    }
+
     window.heroVideoReady.then(function (result) {
-      if (result) { ready = true; duration = result.duration; }
+      if (!result) return;
+      ready = true;
+      if (result.kind === "frames") {
+        frames = result.images;
+        frameCount = result.frameCount;
+        if (canvas) {
+          video.style.display = "none";
+          canvas.style.display = "block";
+          ctx = canvas.getContext("2d");
+          resizeCanvas();
+          // resizeCanvas() only redraws if a frame had already been painted
+          // (lastFrameIdx >= 0) — on this very first setup nothing has been
+          // drawn yet, so without this the canvas would just sit blank
+          // (rendering as solid black, the section's own background) until
+          // the next scroll event happened to call drawFrame again. Force
+          // one paint now, at wherever the page currently is scrolled to.
+          drawFrame(Math.round(computePinProgress(wrap) * (frameCount - 1)));
+          window.addEventListener("resize", resizeCanvas, { passive: true });
+        }
+      } else {
+        duration = result.duration;
+      }
     });
 
     var activeBeat = -1;
@@ -199,8 +311,9 @@
     }
 
     // ---------------------------------------------------------------
-    // Video scrubbing runs on its OWN continuous rAF loop, decoupled from
-    // the scroll-event-driven pin updates below. Two reasons:
+    // DESKTOP ONLY below this point: video scrubbing runs on its own
+    // continuous rAF loop, decoupled from the scroll-event-driven pin
+    // updates further down. Two reasons:
     //  1. Seeking a compressed mp4 is comparatively expensive (the decoder
     //     has to walk back to the nearest keyframe and decode forward), so
     //     firing a new seek every single scroll tick — and simply DROPPING
@@ -211,51 +324,56 @@
     //     not), so the instant a seek resolves it immediately starts
     //     closing the gap to wherever the scroll position is *now* —
     //     instead of waiting for another scroll event to even notice.
-    // A light throttle caps how often we actually call the (expensive)
-    // seek, which in practice reads smoother than seeking on every frame
-    // for most H.264 GOP structures.
+    // Mobile doesn't need any of this — see drawFrame() above, called
+    // directly from the pin handler with no throttling required at all.
     var heroTargetP = 0;
-    var HERO_SEEK_MIN_INTERVAL = 42; // ~24 seeks/sec ceiling, same on mobile and desktop —
-    var HERO_DEADBAND = 0.012;       // slowing this down on mobile made the video visibly
-                                      // trail behind the finger, which read as MORE laggy, not less.
-    var heroLastSeekAt = 0;
+    if (!HERO_IS_MOBILE) {
+      var HERO_SEEK_MIN_INTERVAL = 42; // ~24 seeks/sec ceiling
+      var HERO_DEADBAND = 0.012;
+      var heroLastSeekAt = 0;
 
-    // fastSeek() (Safari/iOS, Firefox — not yet Chrome) asks the decoder for
-    // "close enough, quickly" instead of a frame-exact seek. During fast
-    // scroll-scrubbing the couple-of-frames difference is imperceptible,
-    // but it's genuinely cheaper to decode — a real smoothness win with no
-    // change to the video file itself. Falls back to a normal precise seek
-    // wherever fastSeek isn't implemented.
-    var HERO_HAS_FASTSEEK = typeof HTMLMediaElement !== "undefined" &&
-      typeof HTMLMediaElement.prototype.fastSeek === "function";
+      // fastSeek() (Safari/iOS, Firefox — not yet Chrome) asks the decoder
+      // for "close enough, quickly" instead of a frame-exact seek. During
+      // fast scroll-scrubbing the couple-of-frames difference is
+      // imperceptible, but it's genuinely cheaper to decode. Falls back to
+      // a normal precise seek wherever fastSeek isn't implemented.
+      var HERO_HAS_FASTSEEK = typeof HTMLMediaElement !== "undefined" &&
+        typeof HTMLMediaElement.prototype.fastSeek === "function";
 
-    function heroVideoTick(now) {
+      var heroVideoTick = function (now) {
+        window.requestAnimationFrame(heroVideoTick);
+        if (!ready || !duration || !video || video.seeking) return;
+        var target = heroTargetP * duration;
+        // Never seek past what's actually buffered — on a slower connection
+        // this avoids a stall/black-frame; clamp to the buffered edge
+        // instead so the flight just eases up rather than freezing.
+        var buffered = video.buffered;
+        if (buffered && buffered.length) {
+          var end = buffered.end(buffered.length - 1);
+          if (target > end) target = end;
+        }
+        var diff = target - video.currentTime;
+        if (Math.abs(diff) < HERO_DEADBAND) return; // already close enough — skip a needless seek
+        if (now - heroLastSeekAt < HERO_SEEK_MIN_INTERVAL) return;
+        heroLastSeekAt = now;
+        try {
+          if (HERO_HAS_FASTSEEK) video.fastSeek(target);
+          else video.currentTime = target;
+        } catch (e) {
+          try { video.currentTime = target; } catch (e2) {}
+        }
+      };
       window.requestAnimationFrame(heroVideoTick);
-      if (!ready || !duration || !video || video.seeking) return;
-      var target = heroTargetP * duration;
-      // Never seek past what's actually buffered — on a slower connection
-      // this avoids a stall/black-frame; clamp to the buffered edge
-      // instead so the flight just eases up rather than freezing.
-      var buffered = video.buffered;
-      if (buffered && buffered.length) {
-        var end = buffered.end(buffered.length - 1);
-        if (target > end) target = end;
-      }
-      var diff = target - video.currentTime;
-      if (Math.abs(diff) < HERO_DEADBAND) return; // already close enough — skip a needless seek
-      if (now - heroLastSeekAt < HERO_SEEK_MIN_INTERVAL) return;
-      heroLastSeekAt = now;
-      try {
-        if (HERO_HAS_FASTSEEK) video.fastSeek(target);
-        else video.currentTime = target;
-      } catch (e) {
-        try { video.currentTime = target; } catch (e2) {}
-      }
     }
-    window.requestAnimationFrame(heroVideoTick);
 
     registerPin(wrap, function (p) {
-      heroTargetP = p;
+      if (HERO_IS_MOBILE) {
+        if (ready && frameCount) {
+          drawFrame(Math.round(p * (frameCount - 1)));
+        }
+      } else {
+        heroTargetP = p;
+      }
 
       if (progressBar) progressBar.style.width = (p * 100).toFixed(1) + "%";
 
